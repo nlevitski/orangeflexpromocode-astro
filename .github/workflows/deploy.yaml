@@ -1,0 +1,63 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: orangeflexpromocode-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_PATH: ${{ secrets.VPS_PATH }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure SSH
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Resolve application path
+        run: |
+          set -euo pipefail
+          case "$VPS_PATH" in
+            "~/"*) app_dir="${VPS_PATH:2}" ;;
+            *) echo 'VPS_PATH must start with ~/'; exit 1 ;;
+          esac
+          if [[ ! "$app_dir" =~ ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$ ]]; then
+            echo 'VPS_PATH contains an invalid directory name'
+            exit 1
+          fi
+          echo "VPS_APP_DIR=$app_dir" >> "$GITHUB_ENV"
+
+      - name: Upload application
+        run: |
+          set -euo pipefail
+          ssh "$VPS_USER@$VPS_HOST" "mkdir -p -- \"\$HOME/$VPS_APP_DIR\" && docker network inspect lignin >/dev/null"
+          rsync -az --delete \
+            --exclude='.git/' \
+            --exclude='.env*' \
+            --exclude='node_modules/' \
+            --exclude='.astro/' --exclude='dist/' \
+            ./ "$VPS_USER@$VPS_HOST:$VPS_APP_DIR/"
+
+      - name: Build and start on VPS
+        run: |
+          set -euo pipefail
+          ssh "$VPS_USER@$VPS_HOST" bash -s -- "$VPS_APP_DIR" <<'REMOTE'
+            set -euo pipefail
+            cd "$HOME/$1"
+            docker compose up -d --build --wait
+          REMOTE

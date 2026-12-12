@@ -1,0 +1,23 @@
+services:
+  orangeflexpromocode:
+    build: .
+    container_name: orangeflexpromocode
+    restart: unless-stopped
+    expose:
+      - "3018"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3018/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    networks:
+      - lignin
+
+networks:
+  lignin:
+    external: true

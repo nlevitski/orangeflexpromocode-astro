@@ -1,0 +1,145 @@
+---
+import { messages, type Locale } from '../i18n';
+import Languages from './Languages.astro';
+import QRCode from './QRCode.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { mainInstruction: t } = messages[locale];
+---
+<section class="section">
+	<div class="container">
+		<div class="buttonBox"><Languages {locale} page="home" /></div>
+		<div class="qrCodeBox">
+			<QRCode {locale} />
+			<p class="caption">{t.qrCodeImage.caption}</p>
+			<p class="instruction">{t.qrCodeImage.instruction}</p>
+		</div>
+		<div class="textContent">
+			<h2 class="title">{t.title}</h2>
+			<p class="paragraph">{t.paragraph1}</p>
+			<h3 class="subtitle">{t.subtitle1}</h3>
+			<p class="paragraph">{t.paragraph2}</p>
+			<p class="paragraph">{t.paragraph3}</p>
+			<h3 class="subtitle">{t.subtitle2}</h3>
+			<ul class="list">
+				{Object.values(t.unorderedList1).map((item) => <li>{item}</li>)}
+			</ul>
+			<p class="paragraph">{t.paragraph4}</p>
+			<p class="paragraph">{t.paragraph5}</p>
+			<ul class="list">
+				{Object.values(t.unorderedList2).map((item) => <li><strong>{item}</strong></li>)}
+			</ul>
+			<h3 class="subtitle">{t.subtitle3}</h3>
+			<p class="paragraph">{t.paragraph6}</p>
+			<h3 class="subtitle">{t.subtitle4}</h3>
+			<ul class="list">
+				{Object.values(t.unorderedList3).map((item) => <li>{item}</li>)}
+			</ul>
+			<p class="paragraph">{t.paragraph7.part1} <strong>{t.paragraph7.part2}</strong> {t.paragraph7.part3}</p>
+			<p>{t.paragraph8}</p>
+		</div>
+	</div>
+</section>
+<style>
+	.section {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		padding: 64px 16px;
+		background-color: var(--foreground);
+		color: var(--text-secondary);
+	}
+	.container {
+		width: 100%;
+		max-width: 560px;
+		margin: 0 auto;
+		font-size: 20px;
+	}
+	.buttonBox {
+		display: flex;
+		flex-wrap: wrap;
+		margin: 0 0 32px;
+		gap: 16px;
+	}
+	.qrCodeBox {
+		max-width: 570px;
+		width: 100%;
+		height: auto;
+		margin: 0 auto;
+		text-align: center;
+		overflow: hidden;
+	}
+	.caption {
+		margin: 16px 0 8px;
+		font-size: 13px;
+		line-height: 16px;
+	}
+	.instruction {
+		margin: 16px 0;
+		font-size: 13px;
+		line-height: 16px;
+		font-weight: 600;
+	}
+	.title {
+		margin: 32px 0;
+		font-size: 22px;
+		line-height: 1.2;
+	}
+
+	.subtitle {
+		font-size: 20px;
+		line-height: 1.2;
+		margin-top: 32px;
+		margin-bottom: 16px;
+	}
+	.paragraph {
+		font-size: 20px;
+		line-height: 1.2;
+		margin: 16px 0;
+	}
+
+	.list {
+		margin: 8px 0 16px;
+		padding-left: 16px;
+		font-size: 20px;
+	}
+	.list > li {
+		margin: 4px 0;
+	}
+	.list > li > strong {
+		font-weight: 600;
+	}
+	@media (min-width: 961px) {
+		.container {
+			max-width: 1140px;
+			width: 100%;
+			font-size: 20px;
+			line-height: 1.5;
+			padding: 0 16px;
+			overflow: hidden;
+		}
+		.buttonBox {
+			max-width: 760px;
+			margin: 0 auto 64px;
+		}
+		.title {
+			font-size: 26px;
+		}
+		.subtitle {
+			font-size: 22px;
+		}
+		.textContent {
+			max-width: 760px;
+			margin: 0 auto;
+		}
+		.qrCodeBox {
+			max-width: 460px;
+			width: 100%;
+
+			margin: 16px 0 16px 32px;
+			float: right;
+		}
+	}
+</style>

@@ -1,0 +1,165 @@
+---
+import { language, locales, messages, pathFor, type Locale, type Page } from '../i18n';
+
+interface Props {
+	locale: Locale;
+	page: Page;
+}
+
+const { locale, page } = Astro.props;
+const menu = messages[locale].menu;
+const labels = { en: 'Menu', pl: 'Menu', ru: 'Меню', ua: 'Меню' };
+---
+<header>
+	<button type="button" aria-controls="navigation" aria-expanded="false" aria-label={labels[locale]}>
+		<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+			<path d="M4 8H28" />
+			<path d="M4 16H28" />
+			<path d="M4 24H28" />
+		</svg>
+	</button>
+	<nav id="navigation">
+		<a href={pathFor(locale, page === 'home' ? 'instruction' : 'home')}>
+			{page === 'home' ? menu.instruction : menu.main}
+		</a>
+		{locales.filter((lang) => lang !== locale).map((lang) => (
+			<a href={pathFor(lang, page, true)} hreflang={language(lang)}>{lang}</a>
+		))}
+	</nav>
+</header>
+
+<script>
+	const header = document.querySelector('header')!;
+	const button = header.querySelector('button')!;
+	const nav = header.querySelector('nav')!;
+	const desktop = matchMedia('(min-width: 961px)');
+	header.dataset.ready = '';
+
+	function setOpen(open: boolean) {
+		button.setAttribute('aria-expanded', String(open));
+		document.body.classList.toggle('no-scroll', open);
+		document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => el.inert = open);
+	}
+
+	button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+	nav.addEventListener('click', () => setOpen(false));
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+			setOpen(false);
+			button.focus();
+		}
+	});
+
+	let previous = window.scrollY;
+	desktop.addEventListener('change', () => {
+		setOpen(false);
+		nav.classList.remove('sticky');
+	});
+	window.addEventListener('scroll', () => {
+		const y = window.scrollY;
+		if (desktop.matches) {
+			if (y < 174 || y > previous) nav.classList.remove('sticky');
+			else if (y < previous && y > 2 * window.innerHeight) nav.classList.add('sticky');
+		}
+		previous = y;
+	}, { passive: true });
+</script>
+
+<style>
+	header {
+		height: 70px;
+		background: var(--background);
+	}
+	button {
+		display: none;
+		color: var(--foreground);
+		background: none;
+		border: none;
+		cursor: pointer;
+		z-index: 101;
+	}
+	nav {
+		display: flex;
+		justify-content: flex-end;
+		align-items: center;
+		gap: 24px;
+		padding: 16px;
+		background: var(--background);
+		z-index: 100;
+	}
+	a {
+		position: relative;
+		padding: 10px 0;
+		text-transform: uppercase;
+		font-size: 14px;
+		line-height: 18px;
+		font-weight: 600;
+		letter-spacing: -0.2px;
+	}
+	@media (min-width: 961px) {
+		.sticky {
+			position: fixed;
+			inset: 0 0 auto;
+			padding-block: 12px;
+		}
+		a::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 8px;
+			height: 2px;
+			transform: translateY(-4px);
+			transition: 0.3s ease;
+		}
+		a:hover::after {
+			background: currentColor;
+			transform: translateY(0);
+		}
+	}
+	@media (max-width: 960px) {
+		header {
+			height: 72px;
+			background: black;
+		}
+		header[data-ready] {
+			display: flex;
+			justify-content: flex-end;
+			padding: 20px;
+		}
+		header[data-ready] button {
+			display: flex;
+		}
+		header[data-ready] nav {
+			position: fixed;
+			inset: 0;
+			flex-direction: column;
+			justify-content: center;
+			gap: 0;
+			overflow-y: auto;
+			visibility: hidden;
+			transform: translateY(-100%);
+			opacity: 0;
+			transition: 300ms ease-in-out;
+		}
+		header[data-ready] button[aria-expanded='true'] + nav {
+			visibility: visible;
+			transform: translateY(0);
+			opacity: 1;
+		}
+		path {
+			stroke: currentColor;
+			stroke-width: 4;
+			stroke-linecap: round;
+			transform-origin: center;
+			transition: 0.3s ease;
+		}
+		[aria-expanded='true'] path:first-child {
+			transform: rotate(45deg) translateY(8px);
+		}
+		[aria-expanded='true'] path:nth-child(2) {
+			opacity: 0;
+		}
+		[aria-expanded='true'] path:last-child {
+			transform: rotate(-45deg) translateY(-8px);
+		}
+	}
+</style>

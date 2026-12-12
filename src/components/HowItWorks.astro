@@ -1,0 +1,220 @@
+---
+import { messages, pathFor, type Locale } from '../i18n';
+import QRCode from './QRCode.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { title, steps, button } = messages[locale].howDoesItWork;
+const promo = steps.step4.content;
+---
+<section class="orange">
+	<h2 class="srOnly">{title.part1} {title.part2} {title.part3}</h2>
+	<div class="title">
+		<div class="first">
+			<span aria-hidden="true">{title.part1}</span>
+			<div class="qrBox">
+				<span class="asterisk asteriskAbs" aria-hidden="true"></span>
+				<QRCode {locale} small />
+			</div>
+		</div>
+		<div class="second">
+			<span class="part2" aria-hidden="true">{title.part2}</span>
+			<div class="info">
+				<div class="steps">
+					<span class="asterisk asteriskStd" aria-hidden="true"></span>
+					<ol class="list">
+						{[steps.step1, steps.step2, steps.step3].map(({ content }) => <li>{content.part1}</li>)}
+						<li>
+							<span class="nowrap">{promo.part1}</span> <span class="promocode">{promo.part2}</span>
+							<br />{promo.part3}
+						</li>
+					</ol>
+				</div>
+			</div>
+		</div>
+		<div class="third" aria-hidden="true">{title.part3}</div>
+	</div>
+	<a class="button" href={pathFor(locale, 'instruction')}>{button.link.instruction}</a>
+</section>
+<style>
+	.orange {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 16px 5vw;
+		background-color: #ff5c17;
+		box-sizing: border-box;
+	}
+	.title {
+		display: flex;
+		flex-direction: column;
+		font-weight: 700;
+		font-size: 20vw;
+		line-height: 1.5;
+		color: rgba(255, 255, 255, 0.4);
+		text-transform: lowercase;
+		white-space: nowrap;
+		margin: 16px 0 0;
+		box-sizing: border-box;
+	}
+	.list {
+		font-size: 4.2vw;
+		color: #ffffff;
+		text-transform: none;
+		margin-left: 5vw;
+		white-space: wrap;
+		word-spacing: -1px;
+	}
+
+	.promocode {
+		text-transform: uppercase;
+		text-decoration: underline;
+		font-style: italic;
+	}
+	.nowrap {
+		white-space: nowrap;
+	}
+	.info {
+		align-self: flex-start;
+	}
+
+	.steps {
+		position: relative;
+		display: flex;
+		align-items: center;
+
+		line-height: 1.5;
+	}
+
+	.qrBox {
+		position: relative;
+		flex-grow: 1;
+		margin-left: 16px;
+		max-width: 240px;
+		width: auto;
+		line-height: 0;
+	}
+	.asterisk {
+		background: url('/images/asterisk.svg') center / contain no-repeat;
+		min-width: 32px;
+		width: 32px;
+		height: 32px;
+		box-sizing: border-box;
+		color: #ffffff;
+		transform-origin: center;
+		will-change: transform;
+	}
+
+	.first {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		font-size: 20vw;
+		line-height: 1;
+	}
+	.second {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		font-size: 25vw;
+	}
+	.third {
+		box-sizing: border-box;
+		font-size: clamp(32px, 18vw, 96px);
+	}
+
+	.asteriskAbs {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		margin: auto;
+		animation: rotate-shifted-custom 7s infinite ease-in-out;
+		left: -20%;
+	}
+	.asteriskStd {
+		margin-right: 8px;
+		animation: rotate-custom 7s infinite ease-in-out;
+		position: relative;
+		right: 8px;
+	}
+	.part2 {
+		align-self: flex-end;
+		line-height: 1;
+	}
+
+	@keyframes rotate-shifted-custom {
+		0% {
+			transform: translateX(-130%) rotate(0deg);
+		}
+		33% {
+			transform: translateX(-130%) rotate(-360deg);
+		}
+		100% {
+			transform: translateX(-130%) rotate(360deg);
+		}
+	}
+	@keyframes rotate-custom {
+		0% {
+			transform: rotate(0deg);
+		}
+		33% {
+			transform: rotate(-360deg);
+		}
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+
+	@media (min-width: 961px) {
+		.first {
+			align-items: center;
+		}
+		.second {
+			flex-direction: row-reverse;
+			justify-content: space-between;
+			align-items: center;
+			margin-top: 2vw;
+		}
+		.info {
+			align-self: center;
+			width: 58vw;
+		}
+		.list {
+			margin-left: 3vw;
+			font-size: 2.5vw;
+			line-height: 1.2;
+			list-style-position: inside;
+		}
+		.qrBox {
+			max-width: 320px;
+		}
+		.part2 {
+			align-self: center;
+			font-size: 15vw;
+		}
+		.third {
+			font-size: 18vw;
+			line-height: 1;
+			text-align: center;
+		}
+	}
+
+	.srOnly {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.button {
+		margin: 16px 0;
+		padding: 16px 24px;
+		border: 5px solid white;
+		background: transparent;
+		color: white;
+		text-transform: uppercase;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1;
+	}
+</style>

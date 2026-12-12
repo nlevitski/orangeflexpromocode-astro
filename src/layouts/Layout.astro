@@ -1,0 +1,77 @@
+---
+import Menu from '../components/Menu.astro';
+import { language, locales, messages, pathFor, type Locale, type Page } from '../i18n';
+import { metadata } from '../metadata';
+import '../styles/global.css';
+
+interface Props {
+	locale: Locale;
+	page: Page | '404';
+}
+
+const { locale, page } = Astro.props;
+const meta = metadata[locale];
+const { instructionPage, notFound } = messages[locale];
+const { title, description } = page === '404' ? notFound : page === 'home' ? meta : {
+	title: instructionPage.hero.title,
+	description: Object.values(instructionPage.hero.paragraph1).join(' '),
+};
+const og = page === 'home' ? meta.openGraph : { title, description };
+const twitter = page === 'home' ? meta.twitter : { title, description };
+const background = `/images/orange_flex_${locale}_100.webp`;
+const canonical = page === '404' ? undefined : new URL(pathFor(locale, page), Astro.site).href;
+---
+<!doctype html>
+<html lang={language(locale)}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		{page === '404' ? <meta name="robots" content="noindex, nofollow" /> : (
+			<>
+				<meta name="keywords" content={meta.keywords.join(', ')} />
+				<link rel="canonical" href={canonical} />
+				{locales.map((lang) => (
+					<link rel="alternate" hreflang={language(lang)} href={new URL(pathFor(lang, page), Astro.site)} />
+				))}
+				<link rel="alternate" hreflang="x-default" href={new URL(pathFor('pl', page), Astro.site)} />
+				<link rel="preload" as="image" href={background} />
+				<meta property="og:url" content={canonical} />
+				<meta property="og:image" content={new URL(background, Astro.site).href} />
+			</>
+		)}
+		<meta property="og:type" content={meta.openGraph.type} />
+		<meta property="og:locale" content={meta.openGraph.locale} />
+		<meta property="og:title" content={og.title} />
+		<meta property="og:description" content={og.description} />
+		<meta name="twitter:card" content={meta.twitter.card} />
+		<meta name="twitter:title" content={twitter.title} />
+		<meta name="twitter:description" content={twitter.description} />
+		{[16, 32, 96, 192].map((size) => (
+			<link rel="icon" type="image/png" sizes={`${size}x${size}`} href={`/${size === 192 ? 'android-icon' : 'favicon'}-${size}x${size}.png`} />
+		))}
+		{[57, 60, 72, 76, 114, 120, 144, 152, 180].map((size) => (
+			<link rel="apple-touch-icon" sizes={`${size}x${size}`} href={`/apple-icon-${size}x${size}.png`} />
+		))}
+	</head>
+	<body>
+		{page !== '404' && <Menu {locale} {page} />}
+		<main><slot /></main>
+		{page !== '404' && (
+			<footer><img src="/images/orange_flex_bg.webp" alt="" loading="lazy" /></footer>
+		)}
+	</body>
+</html>
+<style>
+	footer {
+		aspect-ratio: 7 / 3;
+		background-color: #7d7d7d;
+	}
+	footer img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>

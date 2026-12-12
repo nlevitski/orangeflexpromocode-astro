@@ -1,0 +1,122 @@
+---
+import { messages, type Locale, type Page } from '../i18n';
+
+interface Props {
+	locale: Locale;
+	page: Page;
+}
+
+const { locale, page } = Astro.props;
+const { hero, instructionPage } = messages[locale];
+const intro = instructionPage.hero;
+const { part1, part2, part3 } = intro.paragraph1;
+---
+<section class={page} style={`--background-image:url('/images/orange_flex_${locale}_100.webp')`}>
+	{page === 'home' ? (
+		<div>
+			<h1>{hero.title}</h1>
+			<p>{hero.paragraph}</p>
+		</div>
+	) : (
+		<div>
+			<h1>{intro.title}</h1>
+			<p>{part1} <strong>{part2}</strong> {part3}</p>
+			<p>
+				{'warning' in intro ? (
+					<><strong>{intro.warning}</strong><br />{intro.paragraph2}</>
+				) : <strong>{intro.paragraph2}</strong>}
+			</p>
+			<a class="button" href="#instruction">{instructionPage.button.downloadOrangeApp}</a>
+		</div>
+	)}
+</section>
+<style>
+	section {
+		display: flex;
+		justify-content: center;
+		background: linear-gradient(#0009, #000c), var(--background-image) left center / cover no-repeat black;
+	}
+	div {
+		display: flex;
+		flex-direction: column;
+		margin: 16px;
+	}
+	.home {
+		flex-direction: column;
+		align-items: flex-end;
+		padding: 0 16px;
+		aspect-ratio: 1680 / 820;
+		white-space: pre-line;
+	}
+	.home div {
+		gap: 32px;
+		max-width: 100%;
+	}
+	.home h1 {
+		font-size: 1.5em;
+	}
+	.instruction {
+		text-align: center;
+		background-position: 75% center;
+		min-height: calc(100vh - 70px);
+	}
+	.instruction div {
+		justify-content: center;
+		min-width: 0;
+	}
+	.instruction h1 {
+		font-size: 24px;
+		line-height: 1.2;
+		margin: 16px 0;
+	}
+	.instruction p {
+		font-size: 18px;
+		line-height: 1.25;
+		margin: 16px 0;
+	}
+	.instruction p:last-of-type strong {
+		text-transform: uppercase;
+	}
+	.instruction a {
+		margin-top: 32px;
+		font-size: 15px;
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+	@media (min-width: 481px) {
+		.home div { max-width: 65%; }
+		.instruction h1 { font-size: 30px; }
+		.instruction p { font-size: 20px; }
+	}
+	@media (min-width: 769px) {
+		.home p {
+			font-size: 2vw;
+			margin-bottom: 5vh;
+		}
+	}
+	@media (min-width: 961px) {
+		.home div {
+			max-width: 60vw;
+			margin-right: 5vw;
+			font-size: 2vw;
+		}
+		.home p { margin-bottom: 10vh; }
+		.instruction {
+			aspect-ratio: 1680 / 820;
+			min-height: auto;
+		}
+		.instruction div {
+			max-width: 860px;
+			padding: 0 32px;
+		}
+		.instruction h1 {
+			margin: 24px 0;
+			font-size: clamp(32px, 3.2vw, 48px);
+			line-height: 1.25;
+		}
+		.instruction p {
+			margin: 24px 0;
+			font-size: 22px;
+		}
+	}
+</style>

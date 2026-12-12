@@ -23,7 +23,7 @@ const labels = { en: 'Menu', pl: 'Menu', ru: 'Меню', ua: 'Меню' };
 			{page === 'home' ? menu.instruction : menu.main}
 		</a>
 		{locales.filter((lang) => lang !== locale).map((lang) => (
-			<a href={pathFor(lang, page, true)} hreflang={language(lang)}>{lang}</a>
+			<a href={pathFor(lang, page, import.meta.env.PROD)} hreflang={language(lang)}>{lang}</a>
 		))}
 	</nav>
 </header>

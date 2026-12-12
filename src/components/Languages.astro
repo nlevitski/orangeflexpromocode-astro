@@ -9,7 +9,7 @@ interface Props {
 const { locale, page } = Astro.props;
 ---
 {locales.filter((lang) => lang !== locale).map((lang) => (
-	<a href={pathFor(lang, page, true)} hreflang={language(lang)}>{lang}</a>
+	<a href={pathFor(lang, page, import.meta.env.PROD)} hreflang={language(lang)}>{lang}</a>
 ))}
 <style>
 	a {

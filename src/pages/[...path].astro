@@ -4,31 +4,22 @@ import Hero from '../components/Hero.astro';
 import MainInstruction from '../components/MainInstruction.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import Instruction from '../components/Instruction.astro';
-import { isLocale, messages, pathFor, preferredLocale, type Page } from '../i18n';
+import { locales, messages, pages, pathFor, type Locale, type Page } from '../i18n';
 
-const segments = (Astro.params.path ?? '').split('/');
-const prefix = isLocale(segments[0]) ? segments[0] : undefined;
-const slug = segments.slice(prefix ? 1 : 0).join('/');
-const page: Page | '404' = slug === '' ? 'home' : slug === 'instruction' ? 'instruction' : '404';
-const cookie = Astro.cookies.get('NEXT_LOCALE')?.value;
-const locale = prefix ?? preferredLocale(cookie, Astro.request.headers.get('accept-language'));
-
-Astro.response.headers.set('Vary', 'Accept-Language, Cookie');
-if (page === '404') {
-	Astro.response.status = 404;
-	Astro.response.statusText = 'Not Found';
-} else {
-	// Explicit /pl links must override both a saved language and the browser preference.
-	if (prefix && cookie !== locale) {
-		Astro.cookies.set('NEXT_LOCALE', locale, { path: '/', sameSite: 'lax' });
-	}
-	const canonical = pathFor(locale, page);
-	if (canonical !== Astro.url.pathname) {
-		const response = Astro.redirect(canonical + Astro.url.search, 307);
-		response.headers.set('Vary', 'Accept-Language, Cookie');
-		return response;
-	}
+interface Props {
+	locale: Locale;
+	page: Page | '404';
 }
+
+export function getStaticPaths() {
+	const routes = [...pages, '404'] as const;
+	return locales.flatMap((locale) => routes.map((page) => ({
+		params: { path: pathFor(locale, page).slice(1) || undefined },
+		props: { locale, page },
+	})));
+}
+
+const { locale, page } = Astro.props;
 const { notFound } = messages[locale];
 ---
 <Layout {locale} {page}>
